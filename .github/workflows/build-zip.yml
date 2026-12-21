@@ -1,0 +1,60 @@
+name: Build Theme ZIP
+
+on:
+  push:
+    branches:
+      - develop
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: Decode assets & package theme
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Decode bundled binaries (images & fonts)
+        run: |
+          set -e
+          found=0
+          while IFS= read -r f; do
+            found=$((found+1))
+            out="${f%.b64}"
+            mkdir -p "$(dirname "$out")"
+            base64 -d "$f" > "$out"
+            echo "decoded: $out ($(stat -c%s "$out") bytes)"
+          done < <(git ls-files '*.b64')
+          echo "decoded $found binaries"
+
+      - name: Install zip
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq zip
+
+      - name: Package theme
+        run: |
+          set -e
+          cd soshiant
+          zip -r ../soshiant.zip . -x "*.b64"
+          cd ..
+          ls -la soshiant.zip
+          echo "THEME_VERSION=$(grep -oP 'Version: \K[0-9.]+' soshiant/style.css | head -1)" >> "$GITHUB_ENV"
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: soshiant-theme
+          path: soshiant.zip
+          if-no-files-found: error
+          retention-days: 90
+
+      - name: Summary
+        run: |
+          echo "### ✅ قالب سوشیانت ساخته شد" >> "$GITHUB_STEP_SUMMARY"
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          echo "- نسخه قالب: \`${THEME_VERSION}\`" >> "$GITHUB_STEP_SUMMARY"
+          echo "- فایل: \`soshiant.zip\` در آرتیفکت **soshiant-theme** همین اجرا" >> "$GITHUB_STEP_SUMMARY"
+          echo "- نصب: پیشخوان وردپرس → نمایش → پوسته‌ها → بارگذاری پوسته" >> "$GITHUB_STEP_SUMMARY"
