@@ -390,7 +390,7 @@ img { max-width: 100%; height: auto; }
 	padding: 64px 0 56px;
 	text-align: center;
 }
-.so-archive-hero__title {
+.soshiant-theme .so-archive-hero__title {
 	color: #fff;
 	font-size: clamp(26px, 4vw, 38px);
 	margin: 0 0 8px;
@@ -496,7 +496,7 @@ img { max-width: 100%; height: auto; }
 	align-items: center;
 }
 .so-single__meta .so-post-card__cat { background: rgba(0, 194, 203, .18); color: var(--so-cyan); }
-.so-single__title { color: #fff; font-size: clamp(24px, 3.6vw, 36px); margin: 0; }
+.soshiant-theme .so-single__title { color: #fff; font-size: clamp(24px, 3.6vw, 36px); margin: 0; }
 .so-single__thumb { margin-top: -0px; padding-top: 40px; max-width: 940px; }
 .so-single__thumb img {
 	width: 100%;
